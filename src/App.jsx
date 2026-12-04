@@ -18,6 +18,7 @@ const [filterFromDate, setFilterFromDate] = useState('')
 const [filterToDate, setFilterToDate] = useState('')
 const [filterMinAmount, setFilterMinAmount] = useState('')
 const [filterMaxAmount, setFilterMaxAmount] = useState('')
+const [historyEngineer, setHistoryEngineer] = useState('all')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const filteredPurchases = purchases.filter(p => {
@@ -63,7 +64,7 @@ const [filterMaxAmount, setFilterMaxAmount] = useState('')
     address: ''
 
 })
-const [historyEngineer, setHistoryEngineer] = useState('all')
+
 
 const [purchase, setPurchase] = useState({
   engineer_id: '',
