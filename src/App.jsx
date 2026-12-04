@@ -4,6 +4,16 @@ import './App.css'
 import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+  CartesianGrid
+} from 'recharts'
 
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN')
 
@@ -52,6 +62,12 @@ const [historyEngineer, setHistoryEngineer] = useState('all')
 
   return matchesSearch && matchesFromDate &&
     matchesToDate && matchesMin && matchesMax && matchesEngineer
+})
+
+
+// இங்கே monthlyData code சேர்க்க வேண்டும்
+const monthlyData = Array.from({ length: 12 }, (_, index) => {
+  // மீதமுள்ள monthlyData code
 })
 
   const [email, setEmail] = useState('')
@@ -619,6 +635,27 @@ async function deleteEngineer(id) {
                 <h2>{money(pending)}</h2>
               </div>
             </div>
+            <h2>Monthly Purchase & Collection</h2>
+<div style={{
+  width: '100%',
+  height: 380,
+  backgroundColor: '#EFF6FF',
+  padding: '16px',
+  borderRadius: '12px',
+  boxSizing: 'border-box'
+}}>
+  <ResponsiveContainer width="100%" height="100%">
+    <BarChart data={monthlyData}>
+      <CartesianGrid strokeDasharray="3 3" />
+      <XAxis dataKey="month" />
+      <YAxis />
+      <Tooltip formatter={(value) => money(value)} />
+      <Legend />
+      <Bar dataKey="purchase" name="Purchase" fill="#2563eb" />
+      <Bar dataKey="collection" name="Collection" fill="#16a34a" />
+    </BarChart>
+  </ResponsiveContainer>
+</div>
             <h2>Recent Purchases</h2>
             <PurchaseTable purchases={purchases.slice(0, 5)} />
           </>
