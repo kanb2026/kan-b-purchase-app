@@ -23,6 +23,7 @@ function App() {
   const [engineers, setEngineers] = useState([])
   const [selectedEngineer, setSelectedEngineer] = useState(null)
   const [purchases, setPurchases] = useState([])
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const [searchTerm, setSearchTerm] = useState('')
 const [filterFromDate, setFilterFromDate] = useState('')
 const [filterToDate, setFilterToDate] = useState('')
@@ -31,45 +32,6 @@ const [filterMaxAmount, setFilterMaxAmount] = useState('')
 const [historyEngineer, setHistoryEngineer] = useState('all')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const filteredPurchases = purchases.filter(p => {
-  const engineer = engineers.find(
-    e => Number(e.id) === Number(p.engineer_id)
-  )
-
-  const search = searchTerm.toLowerCase()
-
-  const matchesSearch =
-    (p.invoice_no || '').toLowerCase().includes(search) ||
-    (engineer?.name || '').toLowerCase().includes(search)
-
-  const matchesFromDate =
-    !filterFromDate || p.purchase_date >= filterFromDate
-
-  const matchesToDate =
-    !filterToDate || p.purchase_date <= filterToDate
-
-  const amount = Number(p.total_amount || 0)
-
-  const matchesMin =
-    filterMinAmount === '' || amount >= Number(filterMinAmount)
-
-  const matchesMax =
-    filterMaxAmount === '' || amount <= Number(filterMaxAmount)
-
-  const matchesEngineer =
-    historyEngineer === 'all' ||
-    Number(p.engineer_id) === Number(historyEngineer)
-
-  return matchesSearch && matchesFromDate &&
-    matchesToDate && matchesMin && matchesMax && matchesEngineer
-})
-
-
-// இங்கே monthlyData code சேர்க்க வேண்டும்
-const monthlyData = Array.from({ length: 12 }, (_, index) => {
-  // மீதமுள்ள monthlyData code
-})
-
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
@@ -99,6 +61,66 @@ const [payment, setPayment] = useState({
   notes: ''
 })
 const [editingPayment, setEditingPayment] = useState(null)
+
+  const filteredPurchases = purchases.filter(p => {
+    const engineer = engineers.find(
+      e => Number(e.id) === Number(p.engineer_id)
+    )
+
+    const search = searchTerm.toLowerCase()
+
+    const matchesSearch =
+      (p.invoice_no || '').toLowerCase().includes(search) ||
+      (engineer?.name || '').toLowerCase().includes(search)
+
+    const matchesFromDate =
+      !filterFromDate || p.purchase_date >= filterFromDate
+
+    const matchesToDate =
+      !filterToDate || p.purchase_date <= filterToDate
+
+    const amount = Number(p.total_amount || 0)
+
+    const matchesMin =
+      filterMinAmount === '' || amount >= Number(filterMinAmount)
+
+    const matchesMax =
+      filterMaxAmount === '' || amount <= Number(filterMaxAmount)
+
+    const matchesEngineer =
+      historyEngineer === 'all' ||
+      Number(p.engineer_id) === Number(historyEngineer)
+
+    return matchesSearch && matchesFromDate &&
+      matchesToDate && matchesMin && matchesMax && matchesEngineer
+  })
+
+  const monthlyData = Array.from({ length: 12 }, (_, index) => {
+    const month = index + 1
+    const year = selectedYear
+
+    const monthPurchases = purchases.filter(p => {
+      const date = new Date(p.purchase_date)
+      return date.getMonth() + 1 === month && date.getFullYear() === year
+    })
+
+    const monthPayments = payments.filter(p => {
+      const date = new Date(p.payment_date)
+      return date.getMonth() + 1 === month && date.getFullYear() === year
+    })
+
+    return {
+      month: new Date(year, index).toLocaleString('en-IN', {
+        month: 'short'
+      }),
+      purchase: monthPurchases.reduce(
+        (sum, p) => sum + Number(p.total_amount || 0), 0
+      ),
+      collection: monthPayments.reduce(
+        (sum, p) => sum + Number(p.amount || 0), 0
+      )
+    }
+  })
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
@@ -635,6 +657,26 @@ async function deleteEngineer(id) {
                 <h2>{money(pending)}</h2>
               </div>
             </div>
+            <div style={{
+  marginBottom: '20px',
+  display: 'block',
+  padding: '10px',
+  backgroundColor: '#EFF6FF',
+  borderRadius: '8px',
+  color: '#000000'
+}}>
+<label style={{ color: '#000000', fontWeight: 'bold', marginRight: '10px' }}>
+  Select Year:
+</label>
+  <select
+    value={selectedYear}
+    onChange={(e) => setSelectedYear(Number(e.target.value))}
+  >
+    <option value={2025}>2025</option>
+    <option value={2026}>2026</option>
+    <option value={2027}>2027</option>
+  </select>
+</div>
             <h2>Monthly Purchase & Collection</h2>
 <div style={{
   width: '100%',
@@ -1248,6 +1290,3 @@ function PurchaseTable({ purchases }) {
 }
 
 export default App
-
-
-
