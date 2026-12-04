@@ -13,8 +13,45 @@ function App() {
   const [engineers, setEngineers] = useState([])
   const [selectedEngineer, setSelectedEngineer] = useState(null)
   const [purchases, setPurchases] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+const [filterFromDate, setFilterFromDate] = useState('')
+const [filterToDate, setFilterToDate] = useState('')
+const [filterMinAmount, setFilterMinAmount] = useState('')
+const [filterMaxAmount, setFilterMaxAmount] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const filteredPurchases = purchases.filter(p => {
+  const engineer = engineers.find(
+    e => Number(e.id) === Number(p.engineer_id)
+  )
+
+  const search = searchTerm.toLowerCase()
+
+  const matchesSearch =
+    (p.invoice_no || '').toLowerCase().includes(search) ||
+    (engineer?.name || '').toLowerCase().includes(search)
+
+  const matchesFromDate =
+    !filterFromDate || p.purchase_date >= filterFromDate
+
+  const matchesToDate =
+    !filterToDate || p.purchase_date <= filterToDate
+
+  const amount = Number(p.total_amount || 0)
+
+  const matchesMin =
+    filterMinAmount === '' || amount >= Number(filterMinAmount)
+
+  const matchesMax =
+    filterMaxAmount === '' || amount <= Number(filterMaxAmount)
+
+  const matchesEngineer =
+    historyEngineer === 'all' ||
+    Number(p.engineer_id) === Number(historyEngineer)
+
+  return matchesSearch && matchesFromDate &&
+    matchesToDate && matchesMin && matchesMax && matchesEngineer
+})
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -940,16 +977,52 @@ async function deleteEngineer(id) {
         </option>
       ))}
     </select>
+        <div className="filter-section">
+
+      <h3>Search & Filter</h3>
+
+      <input
+        type="text"
+        placeholder="Search Engineer Name / Invoice Number"
+        value={searchTerm}
+        onChange={e => setSearchTerm(e.target.value)}
+      />
+
+      <label>From Date</label>
+      <input
+        type="date"
+        value={filterFromDate}
+        onChange={e => setFilterFromDate(e.target.value)}
+      />
+
+      <label>To Date</label>
+      <input
+        type="date"
+        value={filterToDate}
+        onChange={e => setFilterToDate(e.target.value)}
+      />
+
+      <label>Minimum Amount</label>
+      <input
+        type="number"
+        placeholder="Minimum Amount"
+        value={filterMinAmount}
+        onChange={e => setFilterMinAmount(e.target.value)}
+      />
+
+      <label>Maximum Amount</label>
+      <input
+        type="number"
+        placeholder="Maximum Amount"
+        value={filterMaxAmount}
+        onChange={e => setFilterMaxAmount(e.target.value)}
+      />
+
+    </div>
 
     <PurchaseTable
-      purchases={
-        historyEngineer === 'all'
-          ? purchases
-          : purchases.filter(
-              p => Number(p.engineer_id) === Number(historyEngineer)
-            )
-      }
-    />
+  purchases={filteredPurchases}
+/>
   </section>
 )}
 
