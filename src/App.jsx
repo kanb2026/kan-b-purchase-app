@@ -161,6 +161,48 @@ async function loadData() {
 setTab('purchaseList')
 alert('Purchase saved successfully!')
 }
+async function deletePayment(p) {
+  const confirmed = window.confirm(
+    'Are you sure you want to delete this payment?'
+  )
+
+  if (!confirmed) return
+
+  const selectedPurchase = purchases.find(
+    item => Number(item.id) === Number(p.purchase_id)
+  )
+
+  if (!selectedPurchase) {
+    alert('Purchase not found')
+    return
+  }
+
+  const oldPaidAmount = Number(selectedPurchase.paid_amount || 0)
+  const newPaidAmount = oldPaidAmount - Number(p.amount)
+
+  const { error: paymentError } = await supabase
+    .from('payments')
+    .delete()
+    .eq('id', p.id)
+
+  if (paymentError) {
+    alert(paymentError.message)
+    return
+  }
+
+  const { error: purchaseError } = await supabase
+    .from('purchases')
+    .update({ paid_amount: newPaidAmount })
+    .eq('id', p.purchase_id)
+
+  if (purchaseError) {
+    alert('Payment deleted, but balance update failed: ' + purchaseError.message)
+    return
+  }
+
+  await loadData()
+  alert('Payment deleted successfully!')
+}
 function startEditPayment(p) {
   setEditingPayment(p)
 
@@ -658,6 +700,13 @@ async function deleteEngineer(id) {
             onClick={() => startEditPayment(p)}
           >
             Edit
+          </button>
+                    <button
+            type="button"
+            onClick={() => deletePayment(p)}
+            style={{ backgroundColor: '#dc2626', color: 'white' }}
+          >
+            Delete
           </button>
         </td>
       </tr>
